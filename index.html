@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>BubbleX Messenger</title>
+    <style>
+        body { background: #111; color: white; font-family: sans-serif; margin: 0; }
+        .brand-header { background: #1a1a26; padding: 15px; text-align: center; font-size: 1.5rem; font-weight: bold; color: #00dbde; border-bottom: 2px solid #333; display: flex; justify-content: space-between; align-items: center; }
+        .chat-container { display: flex; flex-direction: column; height: 90vh; }
+        .msg-list { flex: 1; overflow-y: auto; padding: 10px; }
+        .msg { background: #2a2a3e; padding: 10px; margin: 5px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .del-btn { background: #ff4d4d; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 0.8rem; }
+        .trash-btn { cursor: pointer; font-size: 1.5rem; }
+        .input-area { display: flex; padding: 10px; background: #1a1a26; }
+        input { flex: 1; padding: 10px; border-radius: 5px; border: none; }
+        button { padding: 10px; background: #00dbde; border: none; cursor: pointer; border-radius: 5px; margin-left: 5px; font-weight: bold; }
+        .bin-header { padding: 15px; font-weight: bold; display: flex; align-items: center; gap: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="brand-header">
+    <span>BubbleX</span>
+    <span class="trash-btn" onclick="showBin()">🗑️</span>
+</div>
+
+<div class="chat-container" id="mainView">
+    <div class="msg-list" id="chatBox"></div>
+    <div class="input-area">
+        <input type="text" id="msgInput" placeholder="Сообщение для BubbleX...">
+        <button onclick="sendMessage()">Отправить</button>
+    </div>
+</div>
+
+<div id="binView" style="display:none; padding: 20px;">
+    <div class="bin-header"><span onclick="hideBin()" style="cursor:pointer;">❮ Назад</span> <span>Корзина</span></div>
+    <div id="binBox"></div>
+    <button style="background:red; width:100%; margin-top:20px;" onclick="clearBin()">Очистить корзину</button>
+</div>
+
+<script>
+    let messages = JSON.parse(localStorage.getItem('bubblex_data')) || [];
+    let trash = JSON.parse(localStorage.getItem('bubblex_trash')) || [];
+
+    function renderMessages() {
+        const chatBox = document.getElementById('chatBox');
+        chatBox.innerHTML = messages.map((m, index) => `
+            <div class="msg">
+                <span>${m}</span>
+                <button class="del-btn" onclick="deleteMessage(${index})">Удалить</button>
+            </div>
+        `).join('');
+    }
+
+    function sendMessage() {
+        const input = document.getElementById('msgInput');
+        if (input.value.trim()) {
+            messages.push(input.value);
+            localStorage.setItem('bubblex_data', JSON.stringify(messages));
+            input.value = '';
+            renderMessages();
+        }
+    }
+
+    function deleteMessage(index) {
+        trash.push(messages.splice(index, 1)[0]);
+        localStorage.setItem('bubblex_data', JSON.stringify(messages));
+        localStorage.setItem('bubblex_trash', JSON.stringify(trash));
+        renderMessages();
+    }
+
+    function showBin() {
+        document.getElementById('mainView').style.display = 'none';
+        document.getElementById('binView').style.display = 'block';
+        const binBox = document.getElementById('binBox');
+        binBox.innerHTML = trash.map(m => `<div class="msg">${m}</div>`).join('');
+    }
+
+    function hideBin() {
+        document.getElementById('mainView').style.display = 'flex';
+        document.getElementById('binView').style.display = 'none';
+    }
+
+    function clearBin() {
+        trash = [];
+        localStorage.setItem('bubblex_trash', JSON.stringify(trash));
+        showBin();
+    }
+
+    renderMessages();
+</script>
+</body>
+</html>
